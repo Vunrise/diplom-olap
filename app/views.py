@@ -16,8 +16,13 @@ from .forms import AnnualForm, DatasetForm
 from .importing import HEADERS, InputError, METRICS, normalize_chain, normalize_facts, read_table
 from .templatetags.display import LABELS
 
-PAGES = {'overview': ('Обзор', 'home'), 'facts': ('Данные', 'data'), 'pivot': ('Анализ', 'analysis'),
-         'heatmap': ('Тепловая карта', 'map'), 'import': ('Загрузка', 'upload')}
+PAGES = {
+    'overview': 'Обзор',
+    'facts': 'Данные',
+    'pivot': 'Анализ',
+    'heatmap': 'Тепловая карта',
+    'import': 'Загрузка'
+}
 TITLES = {'overview': 'Обзор данных', 'facts': 'Исходные данные', 'pivot': 'Многомерный анализ',
           'heatmap': 'Тепловая карта', 'import': 'Загрузка данных'}
 
