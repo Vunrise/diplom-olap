@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<section id="page-overview" class="page">
+  <div class="grid four stats">
+    <div class="panel"><span>Этапы</span><strong id="stat-stages">{{ stages|length }}</strong><small>Технологическая цепочка</small></div>
+    <div class="panel"><span>Элементы</span><strong id="stat-elements">{{ elements|length }}</strong><small>В выбранном наборе</small></div>
+    <div class="panel"><span>Исходные значения</span><strong id="stat-facts">{{ total }}</strong><small>Загруженные наблюдения</small></div>
+    <div class="panel"><span>Годы наблюдений</span><strong id="stat-years" class="stat-years">{{ years_label }}</strong><small>Периоды в выбранном наборе</small></div>
+  </div>
+  <div class="panel overview-row">
+    <div class="panel-heading">
+      <h2>Полнота данных</h2>
+    </div>
+    <div class="panel-content">
+      <div id="completeness" class="table-wrap">
+        <table>
+          <thead><tr><th>Показатель и период</th><th class="number">Загружено</th></tr></thead>
+          <tbody>
+            {% for g in groups %}
+              <tr><td>{{ g.metric_name }} · {{ g.year }}</td><td class="number">{{ g.available }} / {{ g.expected }}</td></tr>
+            {% empty %}<tr><td colspan="2">Нет загруженных значений.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note muted">Пропуски не заменяются нулями.</p>
+    </div>
+  </div>
+  <div class="panel overview-row">
+    <div class="panel-heading"><h2>Технологическая цепочка</h2></div>
+    <div id="chain" class="table-wrap">
+      <table>
+        <thead><tr><th>Этап</th><th class="number">Элементов</th></tr></thead>
+        <tbody>
+          {% for s in stages %}
+            <tr><td>{{ s.name }}</td><td class="number">{{ s.count }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel sources-panel">
+    <div class="section-title"><h2>Источники данных</h2><span class="muted">Файлов с наблюдениями — {{ files|length }}</span></div>
+    <div id="sources" class="table-wrap">
+      <table>
+        <thead><tr><th>Год</th><th>Файл</th><th>Загружен</th><th>Источник</th></tr></thead>
+        <tbody>
+          {% for b in files %}<tr><td>{{ b.year }}</td><td>{{ b.file_name }}</td><td>{{ b.imported_at|date:"d.m.Y H:i" }}</td><td>{{ b.source_title }}</td></tr>
+          {% empty %}<tr><td colspan="4">Источники появятся после загрузки файла.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

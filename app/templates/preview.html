@@ -1,0 +1,21 @@
+{% load display %}
+<h3>{{ filename }} · {{ year }} год</h3>
+<p>Элементов в файле — {{ count }}. Значений — {{ total }}. Пропусков по всей цепочке — {{ missing }}. Ошибок — 0.</p>
+{% if count > 25 %}<p class="muted">Показаны первые 25 строк. Проверен весь файл.</p>{% endif %}
+<div class="table-wrap">
+  <table>
+    <thead><tr>{% for header in headers %}<th>{{ header }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr><td>{{ row.0 }}</td><td>{{ row.1|number }}</td><td>{{ row.2|number:"threat_change" }}</td><td>{{ row.3|number }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<input type="hidden" name="token" value="{{ token }}">
+{% if current %}
+  <p class="message">Данные за {{ year }} год будут заменены целиком. Из-за пропусков будет удалено значений — {{ removed }}.
+    Пустые ячейки и отсутствующие строки станут пропусками. Вернуть прежний файл через программу нельзя.</p>
+  <label class="confirm"><input type="checkbox" name="confirm" required>Подтверждаю замену данных за {{ year }} год</label>
+{% endif %}
+<div class="actions"><button id="commit-import" name="action" value="save">Сохранить</button></div>

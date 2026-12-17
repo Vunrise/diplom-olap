@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load display %}
+{% block content %}
+<section class="panel">
+  {% if map_error %}<p class="message">{{ map_error }}</p>{% else %}
+  <div class="title-row">
+    <h2 id="map-title">{{ map_data.metric|metric }} · {{ params.year }}</h2>
+    {% if map_data.total %}<button id="export-png" class="secondary" disabled>Скачать PNG</button>{% endif %}
+  </div>
+  {% if map_data.total %}
+    <p class="muted">Значений — {{ map_data.available }} из {{ map_data.total }}. Файл — {{ map_data.file }}.</p>
+    <div class="chart-scroll"><div class="plot" id="heatmap-chart"></div></div>
+    <p class="muted">
+      {% with scale=map_data.scale code=map_data.metric %}
+        {% if scale %}
+          Минимум — {{ scale.0|number:code }}, медиана — {{ scale.1|number:code }}, максимум — {{ scale.2|number:code }}.
+          Шкала от красного через светлый к зелёному рассчитана по всем элементам выбранного года.
+        {% endif %}
+      {% endwith %}
+      Серый — нет данных.
+    </p>
+    {{ map_data|json_script:"map-data" }}
+  {% else %}<p>Нет элементов по выбранным условиям.</p>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

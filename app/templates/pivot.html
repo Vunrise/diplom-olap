@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load display %}
+{% block content %}
+<section id="pivot" class="panel">
+  <h2>Сводная таблица</h2>
+  <form method="get" action="#pivot">
+    {% hidden_fields params "rows columns operation cell" %}
+    <div class="selection-row">
+      <label>Строки<select id="pivot-rows" name="rows">
+        {% for key, label in axes.items %}<option value="{{ key }}" {% if key == params.rows %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+      <label>Столбцы<select id="pivot-columns" name="columns">
+        {% for key, label in axes.items %}<option value="{{ key }}" {% if key == params.columns %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+      <label>Представление<select id="pivot-operation" name="operation">
+        {% for key, label in operations.items %}<option value="{{ key }}" {% if key == params.operation %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+    </div>
+    <div class="actions">
+      <button id="build-pivot">Построить</button>
+      <button id="swap-pivot" class="secondary" name="swap" value="1">Повернуть оси</button>
+    </div>
+  </form>
+  {% if pivot_error %}<p class="message">{{ pivot_error }}</p>
+  {% elif table %}
+    <p class="muted">{% if can_expand %}Нажмите на этап, чтобы показать или скрыть элементы. {% endif %}{% if params.operation == 'missing' %}Нажмите на число пропусков, чтобы увидеть элементы без данных.{% else %}Нажмите на значение, чтобы увидеть исходные наблюдения.{% endif %}</p>
+    <div class="actions">
+      <a class="button secondary" href="{% querystring params download='xlsx' %}">Сводная в Excel</a>
+      <a class="button secondary" href="{% querystring params download='csv' %}">Сводная в CSV</a>
+    </div>
+    <div id="pivot-table" class="table-wrap">
+      <table>
+        <thead><tr><th>Строки / столбцы</th>
+          {% for h in headings %}<th class="number">{% include 'heading.html' %}</th>{% endfor %}
+        </tr></thead>
+        <tbody>
+          {% for h, cells in table %}
+            <tr {% if h.child %}class="detail"{% endif %}>
+              <td>{% include 'heading.html' %}</td>
+              {% for cell in cells %}
+                <td class="number">
+                  {% if cell.linked %}<a class="link" href="{% querystring params cell=cell.position %}#pivot-detail">{% endif %}
+                  {% if not cell %}—{% elif cell.multiple %}Наблюдений — {{ cell.count }}
+                  {% else %}{{ cell.value|number:cell.code }}{% endif %}
+                  {% if cell.linked %}</a>{% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}<p class="muted">Нет данных по выбранным условиям.</p>{% endif %}
+  {% if observations %}
+    <div id="pivot-detail">
+      <h3>{% if params.operation == 'missing' %}Элементы без данных{% else %}Наблюдения выбранной ячейки{% endif %}</h3>
+      <p class="muted">{{ detail_title }}</p>
+      <div class="table-wrap">{% include 'observations.html' %}</div>
+      <a href="{% querystring params cell=None %}#pivot">Скрыть наблюдения</a>
+    </div>
+  {% endif %}
+</section>
+<section class="panel" id="dynamics">
+  <div class="section-title"><h2>Динамика показателя по годам</h2>
+    <button id="chart-png" class="secondary" hidden>Скачать PNG</button></div>
+  <form class="selection-row" method="get" action="#dynamics">
+    {% hidden_fields params "chart_item chart_metric" %}
+    <label>Элемент<select id="chart-item" name="chart_item" data-submit>
+      {% for e in elements %}<option value="{{ e.id }}" {% if e.id == chart_item %}selected{% endif %}>{{ e.element_name }}</option>{% endfor %}
+    </select></label>
+    <label>Показатель<select id="chart-metric" name="chart_metric" data-submit>
+      {% for code, label in labels.metric.items %}<option value="{{ code }}" {% if code == chart_metric %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label>
+  </form>
+  <p class="muted">График охватывает все загруженные годы независимо от фильтров таблицы. Пропуски не заполняются. Для линии нужны значения хотя бы за два года.</p>
+  {{ chart|json_script:"chart-data" }}
+  <div id="element-chart"></div>
+</section>
+{% endblock %}

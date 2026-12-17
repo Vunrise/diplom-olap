@@ -1,0 +1,72 @@
+{% load display %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Контур угроз</title>
+  <link rel="stylesheet" href="/static/style.css?v=simple4">
+  {% if page == 'pivot' or page == 'heatmap' %}<script defer src="/static/vendor/plotly.min.js"></script>{% endif %}
+  <script defer src="/static/app.js?v=simple4"></script>
+</head>
+<body>
+<header>
+  <div class="header-row">
+    <a class="brand" href="/?dataset={{ dataset.id }}"><span class="brand-mark">К</span>
+      <span>Контур угроз<small>Анализ угроз технологической цепочки</small></span>
+    </a>
+  </div>
+</header>
+<div class="nav-row">
+  <nav aria-label="Разделы">
+    {% for key, section in pages.items %}
+      <a href="{% url key %}?dataset={{ dataset.id }}" {% if key == page %}class="active" aria-current="page"{% endif %}>
+        <svg aria-hidden="true"><use href="/static/icons.svg#{{ section.1 }}"></use></svg>{{ section.0 }}
+      </a>
+    {% endfor %}
+  </nav>
+</div>
+
+<main>
+  <div class="title-row">
+    <div><p class="eyebrow">{{ dataset.industry }} · {{ dataset.process }}</p><h1>{{ title }}</h1></div>
+    <form method="get">
+      <label>Набор данных<select id="dataset-select" name="dataset" data-submit>
+        {% for d in datasets %}<option value="{{ d.id }}" {% if d.id == dataset.id %}selected{% endif %}>{{ d.name }} · № {{ d.id }}</option>{% endfor %}
+      </select></label>
+      <noscript><button>Выбрать</button></noscript>
+    </form>
+  </div>
+  {% if filters and files %}
+    <form method="get" id="filters" class="panel">
+      {% hidden_fields params "stage item metric year expand cell" %}
+      <details {% if filtered or page == 'heatmap' %}open{% endif %}>
+        <summary>Фильтры</summary>
+        <div class="grid four">
+          {% for key, label, options, chosen, single in filters %}
+            <label>{{ label }}
+              {% if not single %}<input type="hidden" name="{{ key }}" value="">{% endif %}
+              <select name="{{ key }}" id="filter-{{ key }}" {% if not single %}multiple size="5"{% endif %}>
+                {% for value, name in options %}
+                  <option value="{{ value }}" {% if value in chosen %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          {% endfor %}
+        </div>
+        <div class="actions">
+          <button id="apply-filters">Применить</button>
+          <a class="button secondary" href="?dataset={{ dataset.id }}">Сбросить</a>
+          <small>Для выбора нескольких значений удерживайте Ctrl. Сброс возвращает исходный срез.</small>
+        </div>
+      </details>
+    </form>
+  {% endif %}
+  {% if filters and not files %}
+    <p class="panel">Пока нет наблюдений. <a href="/import/?dataset={{ dataset.id }}">Загрузить годовой файл</a></p>
+  {% else %}
+    {% block content %}{% endblock %}
+  {% endif %}
+</main>
+</body>
+</html>

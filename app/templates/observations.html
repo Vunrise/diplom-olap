@@ -1,0 +1,17 @@
+{% load display %}
+{% if observations %}
+<table>
+  <thead><tr><th>Этап</th><th>Элемент</th><th>Показатель</th><th class="number">Год</th><th class="number">Значение</th><th>Источник</th></tr></thead>
+  <tbody>
+    {% for f in observations %}
+      <tr>
+        <td>{{ f.stage_name }}</td>
+        <td>{{ f.element_name }}</td>
+        <td>{{ f.metric_code|metric }}</td><td class="number">{{ f.year }}</td>
+        <td class="number">{{ f.display_value|number:f.metric_code }}</td>
+        <td>{{ f.source_title }}<small class="source">{{ f.file_name }}</small></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">Нет данных по выбранным условиям.</p>{% endif %}

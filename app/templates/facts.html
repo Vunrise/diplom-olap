@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<section id="page-facts" class="page panel">
+  <div class="title-row">
+    <h2 id="facts-count">Исходные значения ({{ result.paginator.count }})</h2>
+    {% if result.paginator.count %}
+      <div class="actions">
+        <a class="button secondary" href="{% querystring params download='csv' %}">Скачать CSV</a>
+        <a class="button secondary" href="{% querystring params download='xlsx' %}">Скачать Excel</a>
+      </div>
+    {% endif %}
+  </div>
+  {% if annual %}<p class="muted">При выгрузке одного года файл содержит только выбранные данные. Для полной замены года сначала снимите фильтры по этапам, элементам и показателям.</p>{% endif %}
+  <div id="facts-table" class="table-wrap">{% include 'observations.html' with observations=result.object_list %}</div>
+  <div class="actions">
+    {% if result.has_previous %}<a class="button secondary" id="facts-prev" href="{% querystring params p=result.previous_page_number %}">Назад</a>{% endif %}
+    <span id="facts-position">{{ result.start_index }}–{{ result.end_index }} из {{ result.paginator.count }}</span>
+    {% if result.has_next %}<a class="button secondary" id="facts-next" href="{% querystring params p=result.next_page_number %}">Далее</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

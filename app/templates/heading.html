@@ -1,0 +1,7 @@
+{% if can_expand and h.stage %}
+  {% if h.stage == expanded %}
+    <a class="link" aria-expanded="true" href="{% querystring params expand=None cell=None %}#pivot">▾ {{ h.name }}</a>
+  {% else %}
+    <a class="link" aria-expanded="false" href="{% querystring params expand=h.stage cell=None %}#pivot">▸ {{ h.name }}</a>
+  {% endif %}
+{% else %}{{ h.name }}{% endif %}

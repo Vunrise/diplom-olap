@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if error %}<p role="alert" class="message">{{ error }}</p>
+{% elif request.GET.created %}<p id="notice" class="success">Набор создан. Теперь можно загрузить годовой файл.</p>
+{% elif request.GET.saved %}<p id="notice" class="success">Данные за {{ request.GET.saved }} год сохранены.</p>{% endif %}
+
+<details class="panel" {% if request.POST.action == 'create' %}open{% endif %}>
+  <summary>Создать набор данных</summary>
+  <form id="create-dataset" method="post" enctype="multipart/form-data" action="?dataset={{ dataset.id }}">
+    {% csrf_token %}
+    <div class="grid three">
+      <label>Название<input id="dataset-name" name="name" value="{{ request.POST.name }}" required maxlength="250"></label>
+      <label>Отрасль<input name="industry" value="{{ request.POST.industry }}" required maxlength="500"></label>
+      <label>Технологический процесс<input name="process" value="{{ request.POST.process }}" required maxlength="1000"></label>
+    </div>
+    <div class="selection-row">
+      <label>Начальная структура<select id="setup-mode" name="setup">
+        <option value="bis">Готовая цепочка БИС К5016ВК01</option>
+        <option value="file" {% if request.POST.setup == 'file' %}selected{% endif %}>Своя цепочка из файла</option>
+      </select></label>
+      <label id="initial-area">Файл структуры<input type="file" name="file" id="initial-file" accept=".xlsx,.csv"></label>
+    </div>
+    <p class="muted">В файле структуры нужны два столбца «Этап» и «Элемент». Названия элементов должны быть уникальны во всём наборе.</p>
+    <button name="action" value="create">Создать набор</button>
+  </form>
+</details>
+
+<section class="panel">
+  <h2>Годовой файл</h2>
+  <p>Порядок столбцов — элемент, оценка уровня угрозы, изменение угрозы в процентах, возможность контругроз.</p>
+  <p class="muted">Названия должны совпадать с цепочкой. Если в заголовке указан год, он должен совпадать с годом в форме. Для изменения на −30 % укажите −30 или используйте процентный формат Excel.</p>
+  <form id="annual-file" method="post" enctype="multipart/form-data" action="?dataset={{ dataset.id }}">
+    {% csrf_token %}
+    <div class="grid two">
+      <label>Файл Excel или CSV<input type="file" id="upload-file" name="file" accept=".xlsx,.csv" required></label>
+      <label>Год<input type="number" id="import-year" name="year" min="1" max="9999" required placeholder="Например, 2025"></label>
+    </div>
+    <label>Источник данных<input id="source-title" name="source" placeholder="Документ или описание источника" required maxlength="2000"></label>
+    <div class="actions">
+      <button id="preview-import" name="action" value="preview">Проверить файл</button>
+      <button id="cancel-import" class="secondary" type="reset">Отменить</button>
+    </div>
+    <div id="import-preview" aria-live="polite"></div>
+  </form>
+</section>
+<section class="panel">
+  <h2>Примеры файлов</h2>
+  <div class="downloads">
+    <a href="{% url 'demo' 'Угрозы_2025.xlsx' %}">Годовой файл за 2025 год</a>
+    <a href="{% url 'demo' 'Начальная_цепочка.csv' %}">Начальная структура</a>
+  </div>
+</section>
+{% endblock %}
