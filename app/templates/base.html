@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }} · Контур угроз</title>
   <link rel="stylesheet" href="/static/style.css?v=simple4">
-  {% if page == 'pivot' or page == 'heatmap' %}<script defer src="/static/vendor/plotly.min.js"></script>{% endif %}
+  {% if page == 'pivot' or page == 'heatmap' %}<script defer src="/static/libs/plotly.min.js"></script>{% endif %}
   <script defer src="/static/app.js?v=simple4"></script>
 </head>
 <body>
@@ -21,7 +21,7 @@
   <nav aria-label="Разделы">
     {% for key, section in pages.items %}
       <a href="{% url key %}?dataset={{ dataset.id }}" {% if key == page %}class="active" aria-current="page"{% endif %}>
-        <svg aria-hidden="true"><use href="/static/icons.svg#{{ section.1 }}"></use></svg>{{ section.0 }}
+        {{ section }}
       </a>
     {% endfor %}
   </nav>
