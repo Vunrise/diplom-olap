@@ -13,7 +13,6 @@ nav { display: flex; flex-wrap: wrap; gap: 20px; padding-top: 0; padding-bottom:
 button, .button, input, select { font: inherit; border: 1px solid #d5dce7; border-radius: 4px; padding: 9px 14px; }
 button, .button { cursor: pointer; color: white; background: #3b5ea4; border-color: #3b5ea4; }
 .button:hover, button:hover { background: #2f4d8b; }
-button svg, nav svg, .button svg { width: 16px; height: 16px; flex: none; }
 nav a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 nav a, .button, .link { text-decoration: none; }
 button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid #3b5ea4; outline-offset: 2px; }
@@ -23,7 +22,6 @@ button:disabled { opacity: .45; cursor: default; }
 nav a { border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: #e4eaf3; background: transparent; padding: 12px 8px; }
 nav a:hover { background: #344b6c; }
 nav a.active { background: #3a4d6c; border-bottom-color: #acc5e4; color: white; }
-nav svg { opacity: .8; }
 input:focus, select:focus { border-color: #2f4d8b; outline: none; }
 input:user-invalid,
 select:user-invalid {
