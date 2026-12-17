@@ -1,0 +1,10 @@
+**
+!app/
+!app/**
+!manage.py
+!requirements.txt
+!schema.sql
+!demo/
+!demo/**
+**/__pycache__/
+**/*.pyc
